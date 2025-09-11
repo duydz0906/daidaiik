@@ -1,6 +1,6 @@
 # Discord Voice Music Bot
 
-Bot nhạc điều khiển bằng giọng nói hỗ trợ tiếng Việt & tiếng Anh. Bot sử dụng prefix `d` (không slash command) và dùng AssemblyAI cho Speech-to-Text cùng YouTube Data API.
+Bot nhạc điều khiển bằng giọng nói hỗ trợ cả tiếng Việt lẫn tiếng Anh, mặc định ưu tiên tiếng Việt. Bot sử dụng prefix `d` (không slash command) và dùng AssemblyAI cho Speech-to-Text cùng YouTube Data API.
 
 
 ## Tính năng
@@ -8,8 +8,9 @@ Bot nhạc điều khiển bằng giọng nói hỗ trợ tiếng Việt & tiế
 - `dplay`, `dskip`, `dstop`, `dvol`, `dqueue` điều khiển bằng text prefix
 - Khi đã join, bot lắng nghe giọng nói trong kênh và:
   - Ghi lại câu nói của từng người
-  - Nhận diện từ khoá điều khiển nhạc (phát, bỏ qua, dừng, tiếp tục, âm lượng, hàng chờ, thoát)
+  - Nhận diện từ khoá điều khiển nhạc tiếng Việt và tiếng Anh (phát/play, bỏ qua/skip, dừng/stop, tiếp tục/resume, âm lượng/volume, hàng chờ/queue, thoát/leave). Bot mặc định nhận dạng tiếng Việt.
   - Thực thi và phản hồi trong text channel
+  - Nếu không nhận diện được, bot vẫn hiển thị "(không nghe rõ)"
 - Phát nhạc từ YouTube (tìm kiếm theo từ khoá hoặc URL)
 
 ## Cài đặt
@@ -35,7 +36,7 @@ Yêu cầu bật **GUILD_VOICE_STATES** và **MESSAGE_CONTENT** intent khi tạo
   - `DISCORD_TOKEN`
   - `YOUTUBE_API_KEY`
   - `ASSEMBLYAI_API_KEY`
-  - `LANG` (`auto|vi|en`, chấp nhận dạng locale như `en_US.UTF-8` → lấy `en`)
+  - `LANG` (`auto|vi|en`, mặc định `vi`; chấp nhận dạng locale như `en_US.UTF-8` → lấy `en`)
 
 ## License
 MIT

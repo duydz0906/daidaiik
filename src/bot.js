@@ -106,9 +106,10 @@ async function handleUtterance(guildId, textChannel, { userId, pcm }) {
   const name = member?.displayName || 'User';
   try {
     const { text } = await transcribe(pcm, LANG);
-    const messageText = text?.trim() ? text : '(không nghe rõ)';
-    await textChannel.send(`**${name}**: ${messageText}`);
-    const intent = detect(text);
+    const messageText = text?.trim() || '';
+    await textChannel.send(`**${name}**: ${messageText || '(không nghe rõ)'}`);
+    if (!messageText) return;
+    const intent = detect(messageText);
     if (!intent) return;
     const player = getPlayer(guildId);
     switch (intent.intent) {

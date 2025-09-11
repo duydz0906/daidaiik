@@ -46,6 +46,7 @@ export class VoiceCapture extends EventEmitter {
     this.receiver = connection.receiver;
     this.lastAudio = Date.now();
     this.prevShort = null;
+    this.prevTimer = null;
     this.monitor = setInterval(() => {
       if (Date.now() - this.lastAudio > 5 * 60 * 1000) this.emit('timeout');
     }, 60 * 1000);
@@ -59,6 +60,18 @@ export class VoiceCapture extends EventEmitter {
     let buffer = Buffer.alloc(0);
     let silence = 0;
     opusStream.pipe(decoder);
+
+    const flushPrev = () => {
+      if (this.prevTimer) {
+        clearTimeout(this.prevTimer);
+        this.prevTimer = null;
+      }
+      if (this.prevShort) {
+        this.emit('utterance', this.prevShort);
+        this.prevShort = null;
+      }
+    };
+
     const onData = chunk => {
       this.lastAudio = Date.now();
       buffer = Buffer.concat([buffer, chunk]);
@@ -68,14 +81,18 @@ export class VoiceCapture extends EventEmitter {
       if (silence > SILENCE_MS || duration > MAX_UTTERANCE_MS) {
         const pcm = downsample(buffer);
         if (pcm.length > TARGET_RATE * 2 * 0.4) {
+          flushPrev();
           this.emit('utterance', { userId, pcm });
-          this.prevShort = null;
         } else if (this.prevShort && this.prevShort.userId === userId) {
           const merged = Buffer.concat([this.prevShort.pcm, pcm]);
+          flushPrev();
           this.emit('utterance', { userId, pcm: merged });
-          this.prevShort = null;
         } else {
+          flushPrev();
           this.prevShort = { userId, pcm };
+          this.prevTimer = setTimeout(() => {
+            flushPrev();
+          }, SILENCE_MS);
         }
         buffer = Buffer.alloc(0);
         silence = 0;
@@ -84,6 +101,7 @@ export class VoiceCapture extends EventEmitter {
     decoder.on('data', onData);
 
     const cleanup = () => {
+      flushPrev();
       decoder.off('data', onData);
       opusStream.destroy();
       decoder.destroy();
@@ -98,6 +116,14 @@ export class VoiceCapture extends EventEmitter {
 
   stop() {
     clearInterval(this.monitor);
+    if (this.prevTimer) {
+      clearTimeout(this.prevTimer);
+      this.prevTimer = null;
+    }
+    if (this.prevShort) {
+      this.emit('utterance', this.prevShort);
+      this.prevShort = null;
+    }
   }
 }
 
