@@ -23,12 +23,19 @@ function pcm16ToWav(pcm, sampleRate = 16000) {
   return Buffer.concat([header, pcm]);
 }
 
+function normalizeLang(value) {
+  if (!value) return 'auto';
+  const base = value.toLowerCase().split('.')[0].split(/[_-]/)[0];
+  return ['auto', 'en', 'vi'].includes(base) ? base : 'auto';
+}
+
 /**
  * Call AssemblyAI API to transcribe audio buffer.
  * @param {Buffer} pcm - PCM16 16k mono
  * @param {string} lang - auto|vi|en
  */
 export async function transcribe(pcm, lang = 'auto') {
+  lang = normalizeLang(lang);
   const wav = pcm16ToWav(pcm, 16000);
   const apiKey = process.env.ASSEMBLYAI_API_KEY;
   // Upload audio

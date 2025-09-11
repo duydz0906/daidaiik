@@ -17,7 +17,14 @@ try {
 }
 
 const prefix = 'd';
-const LANG = process.env.LANG || 'auto';
+
+function parseLang(value) {
+  if (!value) return 'auto';
+  const base = value.toLowerCase().split('.')[0].split(/[_-]/)[0];
+  return ['auto', 'en', 'vi'].includes(base) ? base : 'auto';
+}
+
+const LANG = parseLang(process.env.LANG);
 
 const client = new Client({
   intents: [
