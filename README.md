@@ -7,10 +7,10 @@ Bot nhạc điều khiển bằng giọng nói hỗ trợ cả tiếng Việt l�
 - `djoin`/`dleave` để vào/rời voice channel hiện tại của bạn
 - `dplay`, `dskip`, `dstop`, `dvol`, `dqueue` điều khiển bằng text prefix
 - Khi đã join, bot lắng nghe giọng nói trong kênh và:
-  - Ghi lại câu nói của từng người
+  - Ghi lại câu nói của từng người và gửi vào text channel
   - Nhận diện từ khoá điều khiển nhạc tiếng Việt và tiếng Anh (phát/play, bỏ qua/skip, dừng/stop, tiếp tục/resume, âm lượng/volume, hàng chờ/queue, thoát/leave). Bot mặc định nhận dạng tiếng Việt.
   - Thực thi và phản hồi trong text channel
-  - Nếu không nhận diện được, bot sẽ bỏ qua đoạn thoại đó
+  - Nếu không nhận diện được, bot sẽ gửi `(không nghe rõ)`
 - Phát nhạc từ YouTube (tìm kiếm theo từ khoá hoặc URL)
 
 ## Cài đặt
