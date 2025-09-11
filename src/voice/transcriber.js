@@ -77,4 +77,3 @@ export async function transcribe(pcm, lang = 'auto') {
 }
 
 export default { transcribe };
-

@@ -2,6 +2,7 @@
 
 Bot nhạc điều khiển bằng giọng nói hỗ trợ tiếng Việt & tiếng Anh. Bot sử dụng prefix `d` (không slash command) và dùng AssemblyAI cho Speech-to-Text cùng YouTube Data API.
 
+
 ## Tính năng
 - `djoin`/`dleave` để vào/rời voice channel hiện tại của bạn
 - `dplay`, `dskip`, `dstop`, `dvol`, `dqueue` điều khiển bằng text prefix
@@ -15,6 +16,7 @@ Bot nhạc điều khiển bằng giọng nói hỗ trợ tiếng Việt & tiế
 ```bash
 npm install
 cp .env.example .env # điền token Discord, YouTube API và AssemblyAI
+
 node src/bot.js
 ```
 
