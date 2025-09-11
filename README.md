@@ -15,6 +15,8 @@ Bot nhạc điều khiển bằng giọng nói hỗ trợ tiếng Việt & tiế
 ## Cài đặt
 ```bash
 npm install
+# Dự án bao gồm sẵn opusscript (thuần JS). Để hiệu suất tốt hơn, cài thêm @discordjs/opus:
+# npm install @discordjs/opus
 cp .env.example .env # điền token Discord, YouTube API và AssemblyAI
 
 node src/bot.js
