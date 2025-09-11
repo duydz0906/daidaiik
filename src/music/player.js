@@ -4,7 +4,7 @@ import {
   AudioPlayerStatus,
   StreamType
 } from '@discordjs/voice';
-import ytdl from 'ytdl-core';
+import ytdl from '@distube/ytdl-core';
 import { google } from 'googleapis';
 import { logger } from '../utils/logger.js';
 
@@ -68,7 +68,17 @@ export class GuildPlayer {
     const song = this.queue.shift();
     if (!song) return;
     logger.info('Playing', song.title);
-    const stream = ytdl(song.url, { filter: 'audioonly', highWaterMark: 1 << 25 });
+    let stream;
+    try {
+      stream = ytdl(song.url, { filter: 'audioonly', highWaterMark: 1 << 25 });
+    } catch (e) {
+      logger.error('Stream creation error', e);
+      return this.playNext();
+    }
+    stream.on('error', e => {
+      logger.error('Stream error', e);
+      this.playNext();
+    });
     const resource = createAudioResource(stream, {
       inputType: StreamType.Arbitrary,
       inlineVolume: true
