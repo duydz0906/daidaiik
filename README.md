@@ -15,11 +15,6 @@ Bot nhạc điều khiển bằng giọng nói hỗ trợ tiếng Việt & tiế
 ## Cài đặt
 ```bash
 npm install
-# Phát âm thanh cần một thư viện mã hoá. Dự án sử dụng libsodium-wrappers (đã được cài sẵn).
-# Có thể thay bằng sodium-native hoặc tweetnacl nếu muốn:
-# npm install sodium-native
-# npm install tweetnacl
-# Nếu vẫn không phát được âm thanh, dùng generateDependencyReport() từ @discordjs/voice.
 # Dự án bao gồm sẵn opusscript (thuần JS). Để hiệu suất tốt hơn, cài thêm @discordjs/opus:
 # npm install @discordjs/opus
 cp .env.example .env # điền token Discord, YouTube API và AssemblyAI
