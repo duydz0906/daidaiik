@@ -110,6 +110,7 @@ async function handleUtterance(guildId, textChannel, { userId, pcm }) {
     const messageText = text?.trim();
     if (!messageText) return;
     await textChannel.send(`**${name}**: ${messageText}`);
+\
     const intent = detect(messageText);
     if (!intent) return;
     const player = getPlayer(guildId);
