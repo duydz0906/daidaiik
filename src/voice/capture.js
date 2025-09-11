@@ -4,8 +4,11 @@ import { logger } from '../utils/logger.js';
 
 let opus;
 try {
+  await import('@discordjs/opus').catch(async () => {
+    await import('opusscript');
+  });
   ({ opus } = await import('prism-media'));
-} catch (err) {
+} catch {
   throw new Error(
     'No Opus implementation found. Install @discordjs/opus (recommended) or opusscript.'
   );
@@ -87,8 +90,10 @@ export class VoiceCapture extends EventEmitter {
     };
     opusStream.once('end', cleanup);
     opusStream.once('close', cleanup);
+    opusStream.once('error', cleanup);
     decoder.once('end', cleanup);
     decoder.once('close', cleanup);
+    decoder.once('error', cleanup);
   }
 
   stop() {

@@ -71,12 +71,13 @@ export class GuildPlayer {
     let stream;
     try {
       stream = ytdl(song.url, { filter: 'audioonly', highWaterMark: 1 << 25 });
-    } catch (e) {
-      logger.error('Stream creation error', e);
-      return this.playNext();
+    } catch (err) {
+      logger.error('YouTube stream error', err);
+      this.playNext();
+      return;
     }
-    stream.on('error', e => {
-      logger.error('Stream error', e);
+    stream.on('error', err => {
+      logger.error('YouTube stream error', err);
       this.playNext();
     });
     const resource = createAudioResource(stream, {
