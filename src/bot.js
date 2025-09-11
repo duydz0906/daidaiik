@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { Client, GatewayIntentBits } from 'discord.js';
+import { Client, GatewayIntentBits, Events } from 'discord.js';
 import { joinVoiceChannel, getVoiceConnection } from '@discordjs/voice';
 import { getPlayer } from './music/player.js';
 import { startCapture } from './voice/capture.js';
@@ -21,7 +21,7 @@ const client = new Client({
 
 const captures = new Map(); // guildId -> {cap, textChannel}
 
-client.once('ready', () => logger.info(`Logged in as ${client.user.tag}`));
+client.once(Events.ClientReady, () => logger.info(`Logged in as ${client.user.tag}`));
 
 client.on('messageCreate', async msg => {
   if (!msg.content.startsWith(prefix) || msg.author.bot) return;
