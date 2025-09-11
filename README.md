@@ -1,0 +1,37 @@
+# Discord Voice Music Bot
+
+Bot nhạc điều khiển bằng giọng nói hỗ trợ tiếng Việt & tiếng Anh. Bot sử dụng prefix `d` (không slash command) và dựa trên Google Speech-to-Text cùng YouTube Data API.
+
+## Tính năng
+- `djoin`/`dleave` để vào/rời voice channel hiện tại của bạn
+- `dplay`, `dskip`, `dstop`, `dvol`, `dqueue` điều khiển bằng text prefix
+- Khi đã join, bot lắng nghe giọng nói trong kênh và:
+  - Ghi lại câu nói của từng người
+  - Nhận diện từ khoá điều khiển nhạc (phát, bỏ qua, dừng, tiếp tục, âm lượng, hàng chờ, thoát)
+  - Thực thi và phản hồi trong text channel
+- Phát nhạc từ YouTube (tìm kiếm theo từ khoá hoặc URL)
+
+## Cài đặt
+```bash
+npm install
+cp .env.example .env # điền token Discord, YouTube API và đường dẫn credentials Google
+node src/bot.js
+```
+
+Yêu cầu bật **GUILD_VOICE_STATES** và **MESSAGE_CONTENT** intent khi tạo bot trên Discord.
+
+## Sử dụng
+1. Vào voice channel và gõ `djoin` để bot tham gia và bắt đầu lắng nghe.
+2. Nói ví dụ: "phát bài hát âm thầm bên em lofi" → bot sẽ thêm và phát bài đó.
+3. Nói "bỏ qua" để chuyển bài; hoặc câu bất kỳ như "alo alo" → bot vẫn hiện lời bạn nói.
+
+## Môi trường
+- Node.js >=18
+- Các biến môi trường chính:
+  - `DISCORD_TOKEN`
+  - `YOUTUBE_API_KEY`
+  - `GOOGLE_APPLICATION_CREDENTIALS` (đường dẫn tới file JSON service account)
+  - `LANG` (`auto|vi|en`)
+
+## License
+MIT

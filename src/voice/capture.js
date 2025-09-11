@@ -1,0 +1,84 @@
+import { EndBehaviorType } from '@discordjs/voice';
+import { opus } from 'prism-media';
+import { EventEmitter } from 'events';
+import { logger } from '../utils/logger.js';
+
+const FRAME_SIZE = 960; // 20ms at 48k
+const SAMPLE_RATE = 48000;
+const TARGET_RATE = 16000;
+const SILENCE_MS = 800;
+const MAX_UTTERANCE_MS = 10000;
+
+function rms(buf) {
+  let sum = 0;
+  for (let i = 0; i < buf.length; i += 2) {
+    const s = buf.readInt16LE(i) / 32768;
+    sum += s * s;
+  }
+  return Math.sqrt(sum / (buf.length / 2));
+}
+
+function downsample(buffer) {
+  const ratio = SAMPLE_RATE / TARGET_RATE; // 3
+  const samples = buffer.length / 2;
+  const out = Buffer.alloc(Math.floor(samples / ratio) * 2);
+  for (let i = 0, j = 0; i < samples; i += ratio, j++) {
+    out.writeInt16LE(buffer.readInt16LE(i * 2), j * 2);
+  }
+  return out;
+}
+
+export class VoiceCapture extends EventEmitter {
+  constructor(connection) {
+    super();
+    this.connection = connection;
+    this.receiver = connection.receiver;
+    this.lastAudio = Date.now();
+    this.prevShort = null;
+    this.monitor = setInterval(() => {
+      if (Date.now() - this.lastAudio > 5 * 60 * 1000) this.emit('timeout');
+    }, 60 * 1000);
+    this.receiver.speaking.on('start', uid => this.createStream(uid));
+  }
+
+  createStream(userId) {
+    logger.debug('capture stream', userId);
+    const opusStream = this.receiver.subscribe(userId, { end: { behavior: EndBehaviorType.Manual } });
+    const decoder = new opus.Decoder({ frameSize: FRAME_SIZE, channels: 1, rate: SAMPLE_RATE });
+    let buffer = Buffer.alloc(0);
+    let silence = 0;
+    opusStream.pipe(decoder);
+    decoder.on('data', chunk => {
+      this.lastAudio = Date.now();
+      buffer = Buffer.concat([buffer, chunk]);
+      const energy = rms(chunk);
+      silence = energy < 0.01 ? silence + 20 : 0; // ms
+      const duration = (buffer.length / 2 / SAMPLE_RATE) * 1000;
+      if (silence > SILENCE_MS || duration > MAX_UTTERANCE_MS) {
+        const pcm = downsample(buffer);
+        if (pcm.length > TARGET_RATE * 2 * 0.4) {
+          this.emit('utterance', { userId, pcm });
+          this.prevShort = null;
+        } else if (this.prevShort && this.prevShort.userId === userId) {
+          const merged = Buffer.concat([this.prevShort.pcm, pcm]);
+          this.emit('utterance', { userId, pcm: merged });
+          this.prevShort = null;
+        } else {
+          this.prevShort = { userId, pcm };
+        }
+        buffer = Buffer.alloc(0);
+        silence = 0;
+      }
+    });
+  }
+
+  stop() {
+    clearInterval(this.monitor);
+  }
+}
+
+export function startCapture(connection, onUtterance) {
+  const cap = new VoiceCapture(connection);
+  if (onUtterance) cap.on('utterance', onUtterance);
+  return cap;
+}
