@@ -8,7 +8,8 @@ import { detect } from './nlp/keywords.js';
 import logger from './utils/logger.js';
 
 try {
-  await import('libsodium-wrappers');
+  const sodium = (await import('libsodium-wrappers')).default;
+  await sodium.ready;
 } catch {
   logger.warn(
     'No voice encryption library found. Install libsodium-wrappers, sodium-native, or tweetnacl.'

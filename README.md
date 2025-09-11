@@ -18,6 +18,8 @@ Bot nhạc điều khiển bằng giọng nói hỗ trợ cả tiếng Việt l�
 npm install
 # Dự án bao gồm sẵn opusscript (thuần JS). Để hiệu suất tốt hơn, cài thêm @discordjs/opus:
 # npm install @discordjs/opus
+# Thư viện libsodium-wrappers đã kèm sẵn cho mã hoá giọng nói; nếu gặp lỗi "No compatible encryption modes",
+# hãy kiểm tra việc cài đặt hoặc build của libsodium.
 cp .env.example .env # điền token Discord, YouTube API và AssemblyAI
 
 node src/bot.js
