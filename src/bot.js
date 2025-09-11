@@ -19,9 +19,9 @@ try {
 const prefix = 'd';
 
 function parseLang(value) {
-  if (!value) return 'auto';
+  if (!value) return 'vi';
   const base = value.toLowerCase().split('.')[0].split(/[_-]/)[0];
-  return ['auto', 'en', 'vi'].includes(base) ? base : 'auto';
+  return ['auto', 'en', 'vi'].includes(base) ? base : 'vi';
 }
 
 const LANG = parseLang(process.env.LANG);
@@ -101,12 +101,13 @@ client.on('messageCreate', async msg => {
 });
 
 async function handleUtterance(guildId, textChannel, { userId, pcm }) {
+  const guild = await client.guilds.fetch(guildId);
+  const member = await guild.members.fetch(userId).catch(() => null);
+  const name = member?.displayName || 'User';
   try {
     const { text } = await transcribe(pcm, LANG);
-    const guild = await client.guilds.fetch(guildId);
-    const member = await guild.members.fetch(userId).catch(() => null);
-    const name = member?.displayName || 'User';
-    await textChannel.send(`**${name}**: ${text}`);
+    const messageText = text?.trim() ? text : '(không nghe rõ)';
+    await textChannel.send(`**${name}**: ${messageText}`);
     const intent = detect(text);
     if (!intent) return;
     const player = getPlayer(guildId);
@@ -151,6 +152,7 @@ async function handleUtterance(guildId, textChannel, { userId, pcm }) {
     }
   } catch (e) {
     logger.error('Transcribe error', e);
+    await textChannel.send(`**${name}**: (lỗi nhận dạng giọng nói)`);
   }
 }
 
