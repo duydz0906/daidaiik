@@ -1,3 +1,5 @@
+import WebSocket from 'ws';
+
 /**
  * Convert PCM16 buffer to WAV (mono).
  * @param {Buffer} pcm
@@ -29,16 +31,8 @@ function normalizeLang(value) {
   return ['auto', 'en', 'vi'].includes(base) ? base : 'auto';
 }
 
-/**
- * Call AssemblyAI API to transcribe audio buffer.
- * @param {Buffer} pcm - PCM16 16k mono
- * @param {string} lang - auto|vi|en
- */
-export async function transcribe(pcm, lang = 'auto') {
-  lang = normalizeLang(lang);
+async function restTranscribe(pcm, lang, apiKey) {
   const wav = pcm16ToWav(pcm, 16000);
-  const apiKey = process.env.ASSEMBLYAI_API_KEY;
-  // Upload audio
   const uploadRes = await fetch('https://api.assemblyai.com/v2/upload', {
     method: 'POST',
     headers: { authorization: apiKey },
@@ -50,7 +44,6 @@ export async function transcribe(pcm, lang = 'auto') {
   }
   const { upload_url } = await uploadRes.json();
 
-  // Request transcription
   const payload = { audio_url: upload_url };
   if (lang === 'auto') payload.language_detection = true; else payload.language_code = lang;
   const createRes = await fetch('https://api.assemblyai.com/v2/transcript', {
@@ -67,7 +60,6 @@ export async function transcribe(pcm, lang = 'auto') {
   }
   const { id } = await createRes.json();
 
-  // Poll for completion with timeout
   const maxAttempts = 120; // ~1 minute
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const pollRes = await fetch(`https://api.assemblyai.com/v2/transcript/${id}`, {
@@ -85,4 +77,70 @@ export async function transcribe(pcm, lang = 'auto') {
   throw new Error('AssemblyAI transcription timed out');
 }
 
+async function realtimeTranscribe(pcm, lang, apiKey, onProgress) {
+  return await new Promise((resolve, reject) => {
+    const url = `wss://api.assemblyai.com/v2/realtime/ws?sample_rate=16000&token=${apiKey}`;
+    const ws = new WebSocket(url);
+    let finalText = '';
+    const timeout = setTimeout(() => {
+      ws.terminate();
+      reject(new Error('AssemblyAI realtime timeout'));
+    }, 60000);
+
+    ws.on('open', async () => {
+      const chunkSize = 3200; // 100ms of audio
+      for (let i = 0; i < pcm.length; i += chunkSize) {
+        const chunk = pcm.slice(i, i + chunkSize);
+        ws.send(JSON.stringify({ audio_data: chunk.toString('base64') }));
+        await new Promise(r => setTimeout(r, 100));
+      }
+      ws.send(JSON.stringify({ terminate_session: true }));
+    });
+
+    ws.on('message', msg => {
+      let data;
+      try {
+        data = JSON.parse(msg.toString());
+      } catch {
+        return;
+      }
+      if (data.message_type === 'partial_transcript') {
+        onProgress?.(data.text, false);
+      } else if (data.message_type === 'final_transcript') {
+        finalText += data.text + ' ';
+        onProgress?.(data.text, true);
+      }
+    });
+
+    ws.on('close', () => {
+      clearTimeout(timeout);
+      resolve({ text: finalText.trim(), language: lang });
+    });
+
+    ws.on('error', err => {
+      clearTimeout(timeout);
+      reject(err);
+    });
+  });
+}
+
+/**
+ * Call AssemblyAI API to transcribe audio buffer.
+ * Attempts realtime streaming first and falls back to REST polling.
+ * @param {Buffer} pcm - PCM16 16k mono
+ * @param {string} lang - auto|vi|en
+ * @param {(text: string, isFinal: boolean) => void} [onProgress]
+ */
+export async function transcribe(pcm, lang = 'auto', onProgress) {
+  lang = normalizeLang(lang);
+  const apiKey = process.env.ASSEMBLYAI_API_KEY;
+  try {
+    return await realtimeTranscribe(pcm, lang, apiKey, onProgress);
+  } catch (err) {
+    console.error('AssemblyAI realtime failed, falling back to polling', err);
+    return await restTranscribe(pcm, lang, apiKey);
+  }
+}
+
 export default { transcribe };
+
