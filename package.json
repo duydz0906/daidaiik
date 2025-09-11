@@ -1,0 +1,19 @@
+{
+  "name": "discord-voice-music-bot",
+  "version": "1.0.0",
+  "description": "Voice controlled music bot for Discord",
+  "main": "src/bot.js",
+  "type": "module",
+  "scripts": {
+    "test": "node -e \"console.log('no tests')\""
+  },
+  "dependencies": {
+    "discord.js": "^14.11.0",
+    "@discordjs/voice": "^0.16.0",
+    "ytdl-core": "^4.11.5",
+    "prism-media": "^1.3.5",
+    "dotenv": "^16.3.1",
+    "chalk": "^5.3.0",
+    "googleapis": "^131.0.0"
+  }
+}

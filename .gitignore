@@ -1,0 +1,12 @@
+node_modules/
+
+# dotenv files - keep example for reference
+.env
+.env.*
+!.env.example
+
+package-lock.json
+
+# MacOS
+.DS_Store
+
