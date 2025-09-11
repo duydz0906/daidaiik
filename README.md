@@ -35,7 +35,7 @@ Yêu cầu bật **GUILD_VOICE_STATES** và **MESSAGE_CONTENT** intent khi tạo
   - `DISCORD_TOKEN`
   - `YOUTUBE_API_KEY`
   - `ASSEMBLYAI_API_KEY`
-  - `LANG` (`auto|vi|en`)
+  - `LANG` (`auto|vi|en`, chấp nhận dạng locale như `en_US.UTF-8` → lấy `en`)
 
 ## License
 MIT
