@@ -1,7 +1,18 @@
 import { EndBehaviorType } from '@discordjs/voice';
-import { opus } from 'prism-media';
 import { EventEmitter } from 'events';
 import { logger } from '../utils/logger.js';
+
+let opus;
+try {
+  await import('@discordjs/opus').catch(async () => {
+    await import('opusscript');
+  });
+  ({ opus } = await import('prism-media'));
+} catch {
+  throw new Error(
+    'No Opus implementation found. Install @discordjs/opus (recommended) or opusscript.'
+  );
+}
 
 const FRAME_SIZE = 960; // 20ms at 48k
 const SAMPLE_RATE = 48000;
@@ -48,7 +59,7 @@ export class VoiceCapture extends EventEmitter {
     let buffer = Buffer.alloc(0);
     let silence = 0;
     opusStream.pipe(decoder);
-    decoder.on('data', chunk => {
+    const onData = chunk => {
       this.lastAudio = Date.now();
       buffer = Buffer.concat([buffer, chunk]);
       const energy = rms(chunk);
@@ -69,7 +80,20 @@ export class VoiceCapture extends EventEmitter {
         buffer = Buffer.alloc(0);
         silence = 0;
       }
-    });
+    };
+    decoder.on('data', onData);
+
+    const cleanup = () => {
+      decoder.off('data', onData);
+      opusStream.destroy();
+      decoder.destroy();
+    };
+    opusStream.once('end', cleanup);
+    opusStream.once('close', cleanup);
+    opusStream.once('error', cleanup);
+    decoder.once('end', cleanup);
+    decoder.once('close', cleanup);
+    decoder.once('error', cleanup);
   }
 
   stop() {

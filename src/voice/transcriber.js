@@ -60,8 +60,9 @@ export async function transcribe(pcm, lang = 'auto') {
   }
   const { id } = await createRes.json();
 
-  // Poll for completion
-  while (true) {
+  // Poll for completion with timeout
+  const maxAttempts = 120; // ~1 minute
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const pollRes = await fetch(`https://api.assemblyai.com/v2/transcript/${id}`, {
       headers: { authorization: apiKey }
     });
@@ -74,6 +75,7 @@ export async function transcribe(pcm, lang = 'auto') {
     }
     await new Promise(r => setTimeout(r, 500));
   }
+  throw new Error('AssemblyAI transcription timed out');
 }
 
 export default { transcribe };

@@ -1,11 +1,20 @@
 import 'dotenv/config';
-import { Client, GatewayIntentBits } from 'discord.js';
-import { joinVoiceChannel, getVoiceConnection } from '@discordjs/voice';
+import { Client, GatewayIntentBits, Events } from 'discord.js';
+import { joinVoiceChannel, getVoiceConnection, generateDependencyReport } from '@discordjs/voice';
 import { getPlayer } from './music/player.js';
 import { startCapture } from './voice/capture.js';
 import { transcribe } from './voice/transcriber.js';
 import { detect } from './nlp/keywords.js';
 import logger from './utils/logger.js';
+
+try {
+  await import('libsodium-wrappers');
+} catch {
+  logger.warn(
+    'No voice encryption library found. Install libsodium-wrappers, sodium-native, or tweetnacl.'
+  );
+  logger.info(generateDependencyReport());
+}
 
 const prefix = 'd';
 const LANG = process.env.LANG || 'auto';
@@ -21,7 +30,7 @@ const client = new Client({
 
 const captures = new Map(); // guildId -> {cap, textChannel}
 
-client.once('ready', () => logger.info(`Logged in as ${client.user.tag}`));
+client.once(Events.ClientReady, () => logger.info(`Logged in as ${client.user.tag}`));
 
 client.on('messageCreate', async msg => {
   if (!msg.content.startsWith(prefix) || msg.author.bot) return;
@@ -48,6 +57,19 @@ client.on('messageCreate', async msg => {
     msg.reply('Đã rời kênh.');
   } else if (cmd === 'play') {
     const query = args.join(' ');
+    let connection = getVoiceConnection(guildId);
+    if (!connection) {
+      const channel = msg.member?.voice?.channel;
+      if (!channel) return msg.reply('Bạn phải vào voice channel trước.');
+      connection = joinVoiceChannel({
+        channelId: channel.id,
+        guildId: channel.guild.id,
+        adapterCreator: channel.guild.voiceAdapterCreator
+      });
+      player.setConnection(connection);
+      const cap = startCapture(connection, u => handleUtterance(guildId, msg.channel, u));
+      captures.set(guildId, { cap, textChannel: msg.channel });
+    }
     try {
       const song = await player.enqueue(query, msg.member.displayName);
       msg.reply(`Đã thêm "${song.title}".`);
