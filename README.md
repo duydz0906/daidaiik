@@ -10,7 +10,7 @@ Bot nhạc điều khiển bằng giọng nói hỗ trợ cả tiếng Việt l�
   - Ghi lại câu nói của từng người
   - Nhận diện từ khoá điều khiển nhạc tiếng Việt và tiếng Anh (phát/play, bỏ qua/skip, dừng/stop, tiếp tục/resume, âm lượng/volume, hàng chờ/queue, thoát/leave). Bot mặc định nhận dạng tiếng Việt.
   - Thực thi và phản hồi trong text channel
-  - Nếu không nhận diện được, bot vẫn hiển thị "(không nghe rõ)"
+  - Nếu không nhận diện được, bot sẽ bỏ qua đoạn thoại đó
 - Phát nhạc từ YouTube (tìm kiếm theo từ khoá hoặc URL)
 
 ## Cài đặt
